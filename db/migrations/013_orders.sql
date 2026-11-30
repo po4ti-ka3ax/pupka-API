@@ -16,6 +16,13 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS stock integer NOT NULL DEFAULT 0;
 ALTER TABLE products DROP CONSTRAINT IF EXISTS products_stock_check;
 ALTER TABLE products ADD CONSTRAINT products_stock_check CHECK (stock >= 0);
 
+-- владелец товара (фермер): по нему /api/orders/incoming показывает «заказы на мои товары»
+ALTER TABLE products ADD COLUMN IF NOT EXISTS farmer_id integer REFERENCES users(id);
+
+-- роли покупателя и фермера (раньше были только user и admin)
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('user', 'admin', 'buyer', 'farmer'));
+
 CREATE TABLE IF NOT EXISTS orders (
     id         serial PRIMARY KEY,
     buyer_id   integer NOT NULL REFERENCES users(id),

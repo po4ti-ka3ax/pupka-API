@@ -1,4 +1,6 @@
+DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS order_requests;
 DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS users;
  
@@ -22,18 +24,5 @@ CREATE TABLE products (
   image      TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
- 
-CREATE TABLE orders (
-  id            SERIAL PRIMARY KEY,
-  product_id    INTEGER REFERENCES products(id) ON DELETE SET NULL,
-  user_id       INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  name          TEXT    NOT NULL,
-  email         TEXT    NOT NULL,
-  phone         TEXT,
-  quantity      INTEGER NOT NULL CHECK (quantity >= 10),
-  delivery_date DATE,
-  comment       TEXT,
-  status        TEXT    NOT NULL DEFAULT 'new'
-                CHECK (status IN ('new', 'processing', 'done', 'cancelled')),
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+
+-- заказы (orders, order_items), stock и farmer_id создаёт миграция db/migrations/013_orders.sql
