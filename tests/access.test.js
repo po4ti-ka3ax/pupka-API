@@ -76,37 +76,30 @@ describe('Изменение каталога: только admin', () => {
   // ЗАДАНИЕ: покупатель не может удалить товар: DELETE /api/products/1 — 403
 });
 
-describe('заявки', () => {
- let userToken;
-  let adminToken;
- 
-  // Выполняется один раз перед всеми тестами этого блока
+describe('заказы (ЛР13)', () => {
+  let userToken;
+
   beforeAll(async () => {
     userToken = await getUserToken();
-    adminToken = await getAdminToken();
   });
 
-   it('GET /api/orders без токена — 401', async () => {
-    const res = await request(app).get('/api/orders').send(newOrder);
+  it('GET /api/orders/my без токена — 401', async () => {
+    const res = await request(app).get('/api/orders/my');
     expect(res.status).toBe(401);
   });
 
-  it('GET /api/orders с токеном покупателя — 403', async () => {
+  it('GET /api/orders/my с токеном покупателя — 200 и массив', async () => {
     const res = await request(app)
-    .get('/api/orders')
-    .set('Authorization', `Bearer ${userToken}`)
-    .send(newOrder);
-    expect(res.status).toBe(403);
+      .get('/api/orders/my')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
   });
 
-   it('GET /api/orders с токеном админа — 200', async () => {
+  it('GET /api/orders/incoming с токеном покупателя — 403', async () => {
     const res = await request(app)
-    .get('/api/orders')
-    .set('Authorization', `Bearer ${adminToken}`)
-    .send(newOrder);
-    expect(res.status).toBe(200);
+      .get('/api/orders/incoming')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(res.status).toBe(403);
   });
-})
- 
-// ЗАДАНИЕ: describe('Заявки'): GET /api/orders без токена — 401,
-// ЗАДАНИЕ: с токеном покупателя — 403, с токеном админа — 200 и массив
+});

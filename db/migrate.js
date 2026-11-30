@@ -22,20 +22,6 @@ const statements = [
     image      TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )`,
-   `CREATE TABLE IF NOT EXISTS orders (
-    id            SERIAL PRIMARY KEY,
-    product_id    INTEGER REFERENCES products(id) ON DELETE SET NULL,
-    user_id       INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    name          TEXT    NOT NULL,
-    email         TEXT    NOT NULL,
-    phone         TEXT,
-    quantity      INTEGER NOT NULL CHECK (quantity >= 10),
-    delivery_date DATE,
-    comment       TEXT,
-    status        TEXT    NOT NULL DEFAULT 'new'
-                    CHECK (status IN ('new', 'processing', 'done', 'cancelled')),
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-    );`,
   // ЗАДАНИЕ: перенесите из db/seed.js CREATE TABLE для products и orders
   // ЗАДАНИЕ: (и других ваших таблиц), добавив IF NOT EXISTS. Порядок важен:
   // ЗАДАНИЕ: таблица со ссылкой REFERENCES идёт ПОСЛЕ той, на которую ссылается

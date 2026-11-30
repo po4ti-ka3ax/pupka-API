@@ -46,12 +46,12 @@ router.post("/", requireAuth, requireRole('admin','farmer'), validate(productSch
   const error = validateProduct(body);
   if (error) return res.status(400).json({ error });
 
-  const { name, category, price, unit, image } = body;
+  const { name, category, price, unit, image, stock } = body;
   const { rows } = await pool.query(
-    `INSERT INTO products (name, category, price, unit, image)
-     VALUES ($1, $2, $3, $4, $5)
+    `INSERT INTO products (name, category, price, unit, image, stock)
+     VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING *`,
-    [name, category ?? null, Number(price), unit ?? "кг", image ?? null],
+    [name, category ?? null, Number(price), unit ?? "кг", image ?? null, stock ?? 0],
   );
   res.status(201).json(rows[0]); // вернули созданный товар вместе с новым id
 });
@@ -62,11 +62,13 @@ router.put("/:id", idParam, requireAuth, requireRole('admin', 'farmer'), validat
   const error = validateProduct(body);
   if (error) return res.status(400).json({ error });
 
-  const { name, category, price, unit, image } = body;
+  const { name, category, price, unit, image, stock } = body;
+  // stock не передан — COALESCE оставляет текущий остаток
   const { rows } = await pool.query(
     `UPDATE products
-     SET name = $1, category = $2, price = $3, unit = $4, image = $5
-     WHERE id = $6
+     SET name = $1, category = $2, price = $3, unit = $4, image = $5,
+         stock = COALESCE($6, stock)
+     WHERE id = $7
      RETURNING *`,
     [
       name,
@@ -74,6 +76,7 @@ router.put("/:id", idParam, requireAuth, requireRole('admin', 'farmer'), validat
       Number(price),
       unit ?? "кг",
       image ?? null,
+      stock ?? null,
       req.params.id,
     ],
   );

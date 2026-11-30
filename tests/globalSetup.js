@@ -10,4 +10,5 @@ export default function setup() {
   // Пересоздаём таблицы и заполняем тестовую базу — как npm run db:init
   execSync('npm run db:init', { stdio: 'inherit' });
   execSync('npm run db:migrate', { stdio: 'inherit' });
+  execSync('node scripts/migrate.js db/migrations/013_orders.sql', { stdio: 'inherit' }); // ЛР13
 }
