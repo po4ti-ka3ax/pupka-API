@@ -47,11 +47,13 @@ router.post("/", requireAuth, requireRole('admin','farmer'), validate(productSch
   if (error) return res.status(400).json({ error });
 
   const { name, category, price, unit, image, stock } = body;
+  // владелец — тот, кто создал товар (из токена); товар админа ничей
+  const farmerId = req.user.role === 'farmer' ? req.user.id : null;
   const { rows } = await pool.query(
-    `INSERT INTO products (name, category, price, unit, image, stock)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO products (name, category, price, unit, image, stock, farmer_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING *`,
-    [name, category ?? null, Number(price), unit ?? "кг", image ?? null, stock ?? 0],
+    [name, category ?? null, Number(price), unit ?? "кг", image ?? null, stock ?? 0, farmerId],
   );
   res.status(201).json(rows[0]); // вернули созданный товар вместе с новым id
 });
@@ -63,12 +65,15 @@ router.put("/:id", idParam, requireAuth, requireRole('admin', 'farmer'), validat
   if (error) return res.status(400).json({ error });
 
   const { name, category, price, unit, image, stock } = body;
-  // stock не передан — COALESCE оставляет текущий остаток
+  // stock не передан — COALESCE оставляет текущий остаток.
+  // Фермер меняет только СВОИ товары ($8 = его id), админ — любые ($8 = NULL).
+  // Чужой товар — 404, а не 403: не подтверждаем, что он существует (IDOR, ЛР11)
+  const ownerId = req.user.role === 'farmer' ? req.user.id : null;
   const { rows } = await pool.query(
     `UPDATE products
      SET name = $1, category = $2, price = $3, unit = $4, image = $5,
          stock = COALESCE($6, stock)
-     WHERE id = $7
+     WHERE id = $7 AND ($8::int IS NULL OR farmer_id = $8)
      RETURNING *`,
     [
       name,
@@ -78,6 +83,7 @@ router.put("/:id", idParam, requireAuth, requireRole('admin', 'farmer'), validat
       image ?? null,
       stock ?? null,
       req.params.id,
+      ownerId,
     ],
   );
   if (rows.length === 0) {
