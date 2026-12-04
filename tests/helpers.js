@@ -36,7 +36,7 @@ export async function seed() {
   // защита от катастрофы: TRUNCATE на продакшен-базе стёр бы всех пользователей
   if (!process.env.DATABASE_URL.includes('test')) throw new Error('seed() — только для тестовой базы');
   // пароль не нужен: токен подписываем сами (tokenFor)
-  await pool.query('TRUNCATE order_items, orders, products, users RESTART IDENTITY CASCADE');
+  await pool.query('TRUNCATE farmer_reviews, order_items, orders, products, users RESTART IDENTITY CASCADE');
   const { rows: [farmer] } = await pool.query(
     "INSERT INTO users (name, email, password_hash, role) VALUES ('Ержан', 'farmer@test.kz', '-', 'farmer') RETURNING id, role");
   const { rows: [buyer] } = await pool.query(
@@ -61,3 +61,18 @@ export const stockOf = async (id) =>
   (await pool.query('SELECT stock FROM products WHERE id = $1', [id])).rows[0].stock;
 export const ordersCount = async () =>
   Number((await pool.query('SELECT count(*) FROM orders')).rows[0].count);
+
+// ===== ЛР14: отзывы о фермерах =====
+
+// Заказ «в обход API» — для тестов отзывов нужен только факт покупки
+export async function placeOrder(buyer, productId, status = 'new') {
+  const { rows: [o] } = await pool.query(
+    "INSERT INTO orders (buyer_id, total, address, status) VALUES ($1, 100, 'Астана, ул. Женис, 62', $2) RETURNING id",
+    [buyer.id, status]);
+  await pool.query(
+    'INSERT INTO order_items (order_id, product_id, quantity, price) VALUES ($1, $2, 1, 100)', [o.id, productId]);
+  return o;
+}
+
+export const reviewsCount = async () =>
+  Number((await pool.query('SELECT count(*) FROM farmer_reviews')).rows[0].count);

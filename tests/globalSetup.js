@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
- 
+import { readdirSync } from 'node:fs';
+
 export default function setup() {
   // Защита от катастрофы: db:init удаляет все таблицы!
   // Работаем, только если в настройках подключения есть слово test
@@ -10,5 +11,12 @@ export default function setup() {
   // Пересоздаём таблицы и заполняем тестовую базу — как npm run db:init
   execSync('npm run db:init', { stdio: 'inherit' });
   execSync('npm run db:migrate', { stdio: 'inherit' });
-  execSync('node scripts/migrate.js db/migrations/013_orders.sql', { stdio: 'inherit' }); // ЛР13
+  // ЛР14: ВСЕ миграции по порядку номеров (013, 014, …) — новую не нужно дописывать сюда руками.
+  // Каждую применяем дважды: так тесты проверяют, что миграция запускается повторно без ошибок
+  const migrations = readdirSync('db/migrations').filter((f) => f.endsWith('.sql')).sort();
+  for (const f of migrations) {
+    for (let i = 0; i < 2; i++) {
+      execSync(`node scripts/migrate.js db/migrations/${f}`, { stdio: 'inherit' });
+    }
+  }
 }

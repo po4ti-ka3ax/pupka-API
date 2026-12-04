@@ -47,4 +47,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci                        # зависимости строго по package-lock.json
+      # ЛР14: собираем базу С НУЛЯ — схема, затем все миграции по порядку номеров (013, 014, …).
+      # Каждую применяем дважды: так CI проверяет, что миграция запускается повторно без ошибок
+      - name: Схема и все миграции по порядку
+        run: |
+          node scripts/migrate.js db/schema.sql
+          for f in db/migrations/*.sql; do
+            node scripts/migrate.js "$f"
+            node scripts/migrate.js "$f"
+          done
       - run: npm test                      # globalSetup сам выполнит db:init

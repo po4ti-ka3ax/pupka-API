@@ -26,3 +26,22 @@ export const productSchema = z.object({
 export const productUpdateSchema = productSchema
   .partial()
   .refine((d) => Object.keys(d).length > 0, 'Нет полей для обновления');
+
+// ===== ЛР14: страница фермера и отзывы =====
+
+// отзыв о фермере; farmer_id и buyer_id в схеме нет: фермер — из URL, автор — из токена
+export const reviewSchema = z.object({
+  rating: z.number().int('Оценка — целое число').min(1, 'Оценка — от 1 до 5').max(5, 'Оценка — от 1 до 5'),
+  text: z.string().trim().max(1000, 'Отзыв — не длиннее 1000 символов').default(''),
+});
+
+// фермер редактирует свой профиль
+export const farmerProfileSchema = z.object({
+  bio: z.string().trim().max(1000, '«О себе» — не длиннее 1000 символов').optional(),
+  region: z.string().trim().max(100, 'Регион — не длиннее 100 символов').optional(),
+}).refine((d) => d.bio !== undefined || d.region !== undefined, 'Нет полей для обновления');
+
+// GET /api/farmers/:id/products?category=Мёд — все значения из URL строки
+export const farmerProductsQuery = z.object({
+  category: z.string().trim().min(1).max(50).optional(),
+});
