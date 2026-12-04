@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS farmer_reviews; -- ЛР14: ссылается на users, удаляем первой
 DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS order_requests;

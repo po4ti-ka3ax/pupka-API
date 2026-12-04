@@ -5,6 +5,7 @@ import ordersRouter from './routes/orders.js';
 import authRouter from './routes/auth.js';   
 import helmet from 'helmet';
 import categoriesRouter from './routes/categories.js';
+import farmersRouter from './routes/farmers.js';
 import { logger } from "./middleware/loger.js";
 import { errorHandler } from './middleware/errorHandler.js';
 import { pool } from './db/pool.js';
@@ -53,6 +54,7 @@ app.use('/api/categories', categoriesRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/products', productsRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/farmers', farmersRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: `Маршрут ${req.method} ${req.originalUrl} не найден` });
